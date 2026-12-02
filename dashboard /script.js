@@ -9,4 +9,18 @@
   const $$ = (selector, root = document) => [
     ...root.querySelectorAll(selector),
   ];
+  const icon = (name, className = "") =>
+    `<svg class="icon ${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const esc = (value = "") =>
+    String(value).replace(
+      /[&<>'"]/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          "'": "&#39;",
+          '"': "&quot;",
+        })[char],
+    );
 })();
