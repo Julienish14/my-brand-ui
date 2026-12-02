@@ -23,4 +23,13 @@
           '"': "&quot;",
         })[char],
     );
+
+  const safeExternalUrl = (value) => {
+    const url = safeUrl(value);
+    return /^https?:/.test(url) ? url : "";
+  };
+  const truncate = (value, length = 90) =>
+    String(value || "").length > length
+      ? `${String(value).slice(0, length).trim()}…`
+      : String(value || "");
 })();
