@@ -32,4 +32,18 @@
     String(value || "").length > length
       ? `${String(value).slice(0, length).trim()}…`
       : String(value || "");
+
+  function svgThumb(label, variant = 0) {
+    const palettes = [
+      ["#101b38", "#22d3ee", "#1a21ff"],
+      ["#11182c", "#61dff2", "#3454d1"],
+      ["#0b132b", "#34d399", "#1c2541"],
+      ["#131a31", "#818cf8", "#22d3ee"],
+      ["#101728", "#fbbf24", "#1a21ff"],
+    ];
+    const [bg, accent, second] = palettes[variant % palettes.length];
+    const safeLabel = esc(label.toUpperCase().slice(0, 24));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${bg}"/><stop offset="1" stop-color="${second}"/></linearGradient><pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="${accent}" stroke-opacity=".09"/></pattern></defs><rect width="800" height="450" fill="url(#g)"/><rect width="800" height="450" fill="url(#p)"/><circle cx="660" cy="90" r="180" fill="none" stroke="${accent}" stroke-opacity=".3"/><circle cx="660" cy="90" r="125" fill="none" stroke="${accent}" stroke-opacity=".18"/><path d="M0 360 240 120l120 120 180-180 260 260v130H0Z" fill="${accent}" fill-opacity=".08"/><path d="m0 360 240-240 120 120 180-180 260 260" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity=".65"/><rect x="48" y="48" width="8" height="8" fill="${accent}"/><text x="70" y="58" fill="${accent}" font-family="monospace" font-size="15" letter-spacing="4">NORTHSTAR / ${String(variant + 1).padStart(2, "0")}</text><text x="48" y="394" fill="#e8f2ff" font-family="Arial,sans-serif" font-weight="700" font-size="34" letter-spacing="-1">${safeLabel}</text></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
 })();
