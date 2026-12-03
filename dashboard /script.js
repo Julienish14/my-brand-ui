@@ -150,4 +150,35 @@
           },
         ],
       },
+       {
+        id: "pst_portfolio",
+        title: "A portfolio should reveal your decisions",
+        category: "Career",
+        image: svgThumb("Show decisions", 2),
+        content:
+          "A polished final image can earn attention, but the reasoning behind it earns trust. Show the constraints, the paths you rejected, and the moment the direction changed.\n\nYou do not need to document everything. Choose one decision that demonstrates how you think and give it enough space to be understood.",
+        publishDate: ago(14),
+        likes: 72,
+        status: "published",
+        comments: [],
+      },
+      {
+        id: "pst_typography",
+        title: "Notes on expressive interface typography",
+        category: "Design",
+        image: svgThumb("Type & tone", 3),
+        content:
+          "Interface typography has two jobs: help people act and give a product its voice. The trick is knowing where each job belongs. Keep controls calm and consistent, then let headings, numerals, and editorial moments carry more expression.",
+        publishDate: ago(21),
+        likes: 64,
+        status: "published",
+        comments: [
+          {
+            id: "cmt_4",
+            userId: "usr_sofia",
+            body: "‘Keep controls calm’ is going on my studio wall.",
+            date: ago(18),
+          },
+        ],
+      },
 })();
