@@ -104,5 +104,32 @@
         joined: ago(41),
       },
     ];
-  }
+
+    const posts = [
+      {
+        id: "pst_systems",
+        title: "Design systems that stay out of the way",
+        category: "Design",
+        image: svgThumb("Quiet systems", 0),
+        content:
+          "The best design systems are less like rulebooks and more like well-designed workspaces. They make the right action feel natural, preserve room for judgment, and remove repetitive decisions without sanding away character.\n\nA healthy system starts with shared language, not a component library. Name the decisions your team makes most often, document the reasoning, and let the code follow. Consistency matters most where it reduces cognitive load; everywhere else, leave space for surprise.",
+        publishDate: ago(2, 3),
+        likes: 148,
+        status: "published",
+        comments: [
+          {
+            id: "cmt_1",
+            userId: "usr_maya",
+            body: "The distinction between shared language and a component library is so useful. Saving this for our next design review.",
+            date: ago(1, 5),
+          },
+          {
+            id: "cmt_2",
+            userId: "usr_jordan",
+            body: "A system should create momentum, not paperwork. Well said.",
+            date: ago(1, 2),
+          },
+        ],
+      },
+  
 })();
