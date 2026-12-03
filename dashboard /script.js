@@ -131,5 +131,23 @@
           },
         ],
       },
-  
+       {
+        id: "pst_local",
+        title: "The case for local-first creative tools",
+        category: "Technology",
+        image: svgThumb("Local first", 1),
+        content:
+          "Creative work needs a sense of place. Local-first software offers that place by keeping your work close, available, and understandable even when the network is not.\n\nThe benefit is not merely offline access. It is immediacy: every interaction feels direct because it is. Sync becomes a way to connect copies of your work, rather than a gate you must pass through before you can begin.",
+        publishDate: ago(7, 2),
+        likes: 96,
+        status: "published",
+        comments: [
+          {
+            id: "cmt_3",
+            userId: "usr_maya",
+            body: "Immediacy is exactly the word. The tool disappears when there is no spinner between an idea and the canvas.",
+            date: ago(5, 7),
+          },
+        ],
+      },
 })();
