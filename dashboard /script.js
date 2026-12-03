@@ -181,4 +181,17 @@
           },
         ],
       },
+       {
+        id: "pst_draft",
+        title: "Field notes: Designing with constraints",
+        category: "Process",
+        image: svgThumb("Field notes", 4),
+        content:
+          "A draft exploring how narrow constraints can sharpen a creative direction and make collaboration easier.",
+        publishDate: todayISO(),
+        likes: 0,
+        status: "draft",
+        comments: [],
+      },
+    ];
 })();
