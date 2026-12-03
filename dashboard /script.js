@@ -46,4 +46,63 @@
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${bg}"/><stop offset="1" stop-color="${second}"/></linearGradient><pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="${accent}" stroke-opacity=".09"/></pattern></defs><rect width="800" height="450" fill="url(#g)"/><rect width="800" height="450" fill="url(#p)"/><circle cx="660" cy="90" r="180" fill="none" stroke="${accent}" stroke-opacity=".3"/><circle cx="660" cy="90" r="125" fill="none" stroke="${accent}" stroke-opacity=".18"/><path d="M0 360 240 120l120 120 180-180 260 260v130H0Z" fill="${accent}" fill-opacity=".08"/><path d="m0 360 240-240 120 120 180-180 260 260" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity=".65"/><rect x="48" y="48" width="8" height="8" fill="${accent}"/><text x="70" y="58" fill="${accent}" font-family="monospace" font-size="15" letter-spacing="4">NORTHSTAR / ${String(variant + 1).padStart(2, "0")}</text><text x="48" y="394" fill="#e8f2ff" font-family="Arial,sans-serif" font-weight="700" font-size="34" letter-spacing="-1">${safeLabel}</text></svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
+  function seedDatabase() {
+    const now = Date.now();
+    const ago = (days, hours = 0) =>
+      new Date(now - days * 86400000 - hours * 3600000).toISOString();
+    const users = [
+      {
+        id: "usr_admin",
+        name: "Alex Rivera",
+        email: "admin@northstar.dev",
+        password: "admin123",
+        role: "admin",
+        bio: "Independent designer and developer shaping thoughtful digital products, design systems, and stories for the web.",
+        avatar: "",
+        website: "https://example.com",
+        linkedin: "https://www.linkedin.com",
+        github: "https://github.com",
+        joined: ago(540),
+      },
+      {
+        id: "usr_maya",
+        name: "Maya Chen",
+        email: "user@northstar.dev",
+        password: "user123",
+        role: "user",
+        bio: "Product designer, avid reader, and occasional trail photographer.",
+        avatar: "",
+        website: "",
+        linkedin: "",
+        github: "",
+        joined: ago(126),
+      },
+      {
+        id: "usr_jordan",
+        name: "Jordan Ellis",
+        email: "jordan@example.com",
+        password: "demo123",
+        role: "user",
+        bio: "Creative technologist exploring humane interfaces.",
+        avatar: "",
+        website: "",
+        linkedin: "",
+        github: "",
+        joined: ago(84),
+      },
+      {
+        id: "usr_sofia",
+        name: "Sofia Martins",
+        email: "sofia@example.com",
+        password: "demo123",
+        role: "user",
+        bio: "Writer and researcher interested in tools for thought.",
+        avatar: "",
+        website: "",
+        linkedin: "",
+        github: "",
+        joined: ago(41),
+      },
+    ];
+  }
 })();
