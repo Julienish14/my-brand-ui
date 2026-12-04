@@ -205,5 +205,25 @@
         image: svgThumb("Atlas finance", 0),
         createdAt: ago(12),
       },
+       {
+        id: "prj_drift",
+        title: "Drift Journal",
+        description:
+          "A local-first field journal for capturing notes, routes, and photographs without interrupting the journey.",
+        techStack: ["React", "IndexedDB", "MapLibre"],
+        liveLink: "https://example.com/drift",
+        image: svgThumb("Drift journal", 1),
+        createdAt: ago(29),
+      },
+      {
+        id: "prj_forma",
+        title: "Forma Studio",
+        description:
+          "An editorial portfolio and flexible publishing system for an architecture practice working across scales.",
+        techStack: ["Eleventy", "Sanity", "GSAP"],
+        liveLink: "https://example.com/forma",
+        image: svgThumb("Forma studio", 2),
+        createdAt: ago(48),
+      },
     ]
 })();
