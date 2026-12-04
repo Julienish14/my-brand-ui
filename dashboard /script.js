@@ -235,5 +235,16 @@
         image: svgThumb("Pulse research", 3),
         createdAt: ago(70),
       },
+
+      {
+        id: "prj_pulse Twooo",
+        title: "Pulse Research",
+        description:
+          "A collaborative research repository that makes interviews, themes, and product evidence easy to trace.",
+        techStack: ["TypeScript", "PostgreSQL", "tRPC"],
+        liveLink: "https://example.com/pulse",
+        image: svgThumb("Pulse research", 3),
+        createdAt: ago(70),
+      },
     ]
 })();
