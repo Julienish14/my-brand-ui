@@ -225,5 +225,15 @@
         image: svgThumb("Forma studio", 2),
         createdAt: ago(48),
       },
+      {
+        id: "prj_pulse",
+        title: "Pulse Research",
+        description:
+          "A collaborative research repository that makes interviews, themes, and product evidence easy to trace.",
+        techStack: ["TypeScript", "PostgreSQL", "tRPC"],
+        liveLink: "https://example.com/pulse",
+        image: svgThumb("Pulse research", 3),
+        createdAt: ago(70),
+      },
     ]
 })();
