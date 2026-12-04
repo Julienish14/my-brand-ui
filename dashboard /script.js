@@ -194,4 +194,16 @@
         comments: [],
       },
     ];
+    const projects = [
+      {
+        id: "prj_atlas",
+        title: "Atlas Finance",
+        description:
+          "A calm financial planning workspace that turns complex cash-flow scenarios into clear, comparable decisions.",
+        techStack: ["Vue", "D3", "Node.js"],
+        liveLink: "https://example.com/atlas",
+        image: svgThumb("Atlas finance", 0),
+        createdAt: ago(12),
+      },
+    ]
 })();
