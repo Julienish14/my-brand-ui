@@ -274,5 +274,23 @@
         date: ago(4),
         read: true,
       },
+        {
+        id: "msg_4",
+        userId: null,
+        name: "Priya Shah",
+        email: "priya@example.com",
+        body: "We’re looking for a designer-developer to help rethink our onboarding experience. Could you share your availability for a short project in the next quarter?",
+        date: ago(8),
+        read: true,
+      },
+      {
+        id: "msg_5",
+        userId: "usr_maya",
+        name: "Maya Chen",
+        email: "user@northstar.dev",
+        body: "Thanks again for sharing the reading list. The piece on calm software gave me a lot to think about.",
+        date: ago(16),
+        read: true,
+      },
     ]
 })();
