@@ -247,4 +247,14 @@
         createdAt: ago(70),
       },
     ]
+     const messages = [
+      {
+        id: "msg_1",
+        userId: "usr_maya",
+        name: "Maya Chen",
+        email: "user@northstar.dev",
+        body: "Hi Alex — your article on local-first tools really resonated. I’d love to hear how you approach conflict resolution when a workspace syncs across devices.",
+        date: ago(0, 4),
+        read: false,
+      },
 })();
