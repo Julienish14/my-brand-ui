@@ -256,5 +256,23 @@
         body: "Hi Alex — your article on local-first tools really resonated. I’d love to hear how you approach conflict resolution when a workspace syncs across devices.",
         date: ago(0, 4),
         read: false,
+      },{
+        id: "msg_2",
+        userId: null,
+        name: "Noah Williams",
+        email: "noah@example.com",
+        body: "Hello! I’m putting together a small design engineering conference and would love to discuss a possible talk about your work on expressive interfaces.",
+        date: ago(1, 6),
+        read: false,
       },
+      {
+        id: "msg_3",
+        userId: "usr_jordan",
+        name: "Jordan Ellis",
+        email: "jordan@example.com",
+        body: "The Atlas case study is excellent. Is the scenario comparison built with a custom D3 layer or an existing charting library?",
+        date: ago(4),
+        read: true,
+      },
+    ]
 })();
