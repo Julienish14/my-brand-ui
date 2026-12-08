@@ -299,7 +299,12 @@
   function loadDatabase() {
     try {
       const parsed = JSON.parse(localStorage.getItem(DB_KEY));
-    } catch (error) {}
+    } catch (error) {
+      console.warn(
+        "Workspace data was reset because it could not be read.",
+        error,
+      );
+    }
     const seeded = seedDatabase();
     localStorage.setItem(DB_KEY, JSON.stringify(seeded));
     return seeded;
