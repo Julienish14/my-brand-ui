@@ -131,7 +131,7 @@
           },
         ],
       },
-       {
+      {
         id: "pst_local",
         title: "The case for local-first creative tools",
         category: "Technology",
@@ -150,7 +150,7 @@
           },
         ],
       },
-       {
+      {
         id: "pst_portfolio",
         title: "A portfolio should reveal your decisions",
         category: "Career",
@@ -181,7 +181,7 @@
           },
         ],
       },
-       {
+      {
         id: "pst_draft",
         title: "Field notes: Designing with constraints",
         category: "Process",
@@ -205,7 +205,7 @@
         image: svgThumb("Atlas finance", 0),
         createdAt: ago(12),
       },
-       {
+      {
         id: "prj_drift",
         title: "Drift Journal",
         description:
@@ -246,8 +246,8 @@
         image: svgThumb("Pulse research", 3),
         createdAt: ago(70),
       },
-    ]
-     const messages = [
+    ];
+    const messages = [
       {
         id: "msg_1",
         userId: "usr_maya",
@@ -256,7 +256,8 @@
         body: "Hi Alex — your article on local-first tools really resonated. I’d love to hear how you approach conflict resolution when a workspace syncs across devices.",
         date: ago(0, 4),
         read: false,
-      },{
+      },
+      {
         id: "msg_2",
         userId: null,
         name: "Noah Williams",
@@ -274,7 +275,7 @@
         date: ago(4),
         read: true,
       },
-        {
+      {
         id: "msg_4",
         userId: null,
         name: "Priya Shah",
@@ -292,5 +293,7 @@
         date: ago(16),
         read: true,
       },
-    ]
+    ];
+    return { version: 1, users, posts, projects, messages };
+  }
 })();
