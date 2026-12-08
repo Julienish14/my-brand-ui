@@ -299,6 +299,14 @@
   function loadDatabase() {
     try {
       const parsed = JSON.parse(localStorage.getItem(DB_KEY));
+      if (
+        parsed &&
+        Array.isArray(parsed.users) &&
+        Array.isArray(parsed.posts) &&
+        Array.isArray(parsed.projects) &&
+        Array.isArray(parsed.messages)
+      )
+        return parsed;
     } catch (error) {
       console.warn(
         "Workspace data was reset because it could not be read.",
