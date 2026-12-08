@@ -317,4 +317,11 @@
     localStorage.setItem(DB_KEY, JSON.stringify(seeded));
     return seeded;
   }
+  function loadJSON(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
 })();
