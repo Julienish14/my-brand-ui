@@ -296,4 +296,12 @@
     ];
     return { version: 1, users, posts, projects, messages };
   }
+  function loadDatabase() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(DB_KEY));
+    } catch (error) {}
+    const seeded = seedDatabase();
+    localStorage.setItem(DB_KEY, JSON.stringify(seeded));
+    return seeded;
+  }
 })();
