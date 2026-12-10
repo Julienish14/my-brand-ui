@@ -344,4 +344,12 @@
     confirmCallback: null,
     modalContext: null,
   };
+
+  const currentUser = () =>
+    state.db.users.find((user) => user.id === state.session?.userId) || null;
+  const isAdmin = () => currentUser()?.role === "admin";
+  const saveDB = () => {
+    localStorage.setItem(DB_KEY, JSON.stringify(state.db));
+    updateStorageMeter();
+  };
 })();
