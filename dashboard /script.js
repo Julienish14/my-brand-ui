@@ -352,4 +352,14 @@
     localStorage.setItem(DB_KEY, JSON.stringify(state.db));
     updateStorageMeter();
   };
+
+  const savePrefs = () =>
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({ theme: state.theme, collapsed: state.collapsed }),
+    );
+  const findPost = (id) => state.db.posts.find((item) => item.id === id);
+  const findProject = (id) => state.db.projects.find((item) => item.id === id);
+  const findUser = (id) => state.db.users.find((item) => item.id === id);
+  const findMessage = (id) => state.db.messages.find((item) => item.id === id);
 })();
