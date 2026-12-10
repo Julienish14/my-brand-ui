@@ -362,4 +362,11 @@
   const findProject = (id) => state.db.projects.find((item) => item.id === id);
   const findUser = (id) => state.db.users.find((item) => item.id === id);
   const findMessage = (id) => state.db.messages.find((item) => item.id === id);
+
+  const userComments = (userId) =>
+    state.db.posts.flatMap((post) =>
+      post.comments
+        .filter((comment) => comment.userId === userId)
+        .map((comment) => ({ ...comment, post })),
+    );
 })();
