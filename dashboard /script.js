@@ -369,4 +369,9 @@
         .filter((comment) => comment.userId === userId)
         .map((comment) => ({ ...comment, post })),
     );
+
+  const userMessages = (userId) =>
+    state.db.messages.filter((message) => message.userId === userId);
+  const avatarHTML = (user, size = "") =>
+    `<span class="avatar ${size ? `avatar--${size}` : ""}">${user?.avatar ? `<img src="${esc(safeUrl(user.avatar))}" alt="">` : esc(initials(user?.name))}</span>`;
 })();
