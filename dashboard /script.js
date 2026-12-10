@@ -1,0 +1,377 @@
+(() => {
+  "use strict";
+
+  const DB_KEY = "northstar_workspace_v1";
+  const SESSION_KEY = "northstar_session_v1";
+  const PREFS_KEY = "northstar_preferences_v1";
+  const READ_KEY = "northstar_read_notifications_v1";
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [
+    ...root.querySelectorAll(selector),
+  ];
+  const icon = (name, className = "") =>
+    `<svg class="icon ${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const esc = (value = "") =>
+    String(value).replace(
+      /[&<>'"]/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          "'": "&#39;",
+          '"': "&quot;",
+        })[char],
+    );
+
+  const safeExternalUrl = (value) => {
+    const url = safeUrl(value);
+    return /^https?:/.test(url) ? url : "";
+  };
+  const truncate = (value, length = 90) =>
+    String(value || "").length > length
+      ? `${String(value).slice(0, length).trim()}…`
+      : String(value || "");
+
+  function svgThumb(label, variant = 0) {
+    const palettes = [
+      ["#101b38", "#22d3ee", "#1a21ff"],
+      ["#11182c", "#61dff2", "#3454d1"],
+      ["#0b132b", "#34d399", "#1c2541"],
+      ["#131a31", "#818cf8", "#22d3ee"],
+      ["#101728", "#fbbf24", "#1a21ff"],
+    ];
+    const [bg, accent, second] = palettes[variant % palettes.length];
+    const safeLabel = esc(label.toUpperCase().slice(0, 24));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${bg}"/><stop offset="1" stop-color="${second}"/></linearGradient><pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="${accent}" stroke-opacity=".09"/></pattern></defs><rect width="800" height="450" fill="url(#g)"/><rect width="800" height="450" fill="url(#p)"/><circle cx="660" cy="90" r="180" fill="none" stroke="${accent}" stroke-opacity=".3"/><circle cx="660" cy="90" r="125" fill="none" stroke="${accent}" stroke-opacity=".18"/><path d="M0 360 240 120l120 120 180-180 260 260v130H0Z" fill="${accent}" fill-opacity=".08"/><path d="m0 360 240-240 120 120 180-180 260 260" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity=".65"/><rect x="48" y="48" width="8" height="8" fill="${accent}"/><text x="70" y="58" fill="${accent}" font-family="monospace" font-size="15" letter-spacing="4">NORTHSTAR / ${String(variant + 1).padStart(2, "0")}</text><text x="48" y="394" fill="#e8f2ff" font-family="Arial,sans-serif" font-weight="700" font-size="34" letter-spacing="-1">${safeLabel}</text></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+  function seedDatabase() {
+    const now = Date.now();
+    const ago = (days, hours = 0) =>
+      new Date(now - days * 86400000 - hours * 3600000).toISOString();
+    const users = [
+      {
+        id: "usr_admin",
+        name: "Alex Rivera",
+        email: "admin@northstar.dev",
+        password: "admin123",
+        role: "admin",
+        bio: "Independent designer and developer shaping thoughtful digital products, design systems, and stories for the web.",
+        avatar: "",
+        website: "https://example.com",
+        linkedin: "https://www.linkedin.com",
+        github: "https://github.com",
+        joined: ago(540),
+      },
+      {
+        id: "usr_maya",
+        name: "Maya Chen",
+        email: "user@northstar.dev",
+        password: "user123",
+        role: "user",
+        bio: "Product designer, avid reader, and occasional trail photographer.",
+        avatar: "",
+        website: "",
+        linkedin: "",
+        github: "",
+        joined: ago(126),
+      },
+      {
+        id: "usr_jordan",
+        name: "Jordan Ellis",
+        email: "jordan@example.com",
+        password: "demo123",
+        role: "user",
+        bio: "Creative technologist exploring humane interfaces.",
+        avatar: "",
+        website: "",
+        linkedin: "",
+        github: "",
+        joined: ago(84),
+      },
+      {
+        id: "usr_sofia",
+        name: "Sofia Martins",
+        email: "sofia@example.com",
+        password: "demo123",
+        role: "user",
+        bio: "Writer and researcher interested in tools for thought.",
+        avatar: "",
+        website: "",
+        linkedin: "",
+        github: "",
+        joined: ago(41),
+      },
+    ];
+
+    const posts = [
+      {
+        id: "pst_systems",
+        title: "Design systems that stay out of the way",
+        category: "Design",
+        image: svgThumb("Quiet systems", 0),
+        content:
+          "The best design systems are less like rulebooks and more like well-designed workspaces. They make the right action feel natural, preserve room for judgment, and remove repetitive decisions without sanding away character.\n\nA healthy system starts with shared language, not a component library. Name the decisions your team makes most often, document the reasoning, and let the code follow. Consistency matters most where it reduces cognitive load; everywhere else, leave space for surprise.",
+        publishDate: ago(2, 3),
+        likes: 148,
+        status: "published",
+        comments: [
+          {
+            id: "cmt_1",
+            userId: "usr_maya",
+            body: "The distinction between shared language and a component library is so useful. Saving this for our next design review.",
+            date: ago(1, 5),
+          },
+          {
+            id: "cmt_2",
+            userId: "usr_jordan",
+            body: "A system should create momentum, not paperwork. Well said.",
+            date: ago(1, 2),
+          },
+        ],
+      },
+      {
+        id: "pst_local",
+        title: "The case for local-first creative tools",
+        category: "Technology",
+        image: svgThumb("Local first", 1),
+        content:
+          "Creative work needs a sense of place. Local-first software offers that place by keeping your work close, available, and understandable even when the network is not.\n\nThe benefit is not merely offline access. It is immediacy: every interaction feels direct because it is. Sync becomes a way to connect copies of your work, rather than a gate you must pass through before you can begin.",
+        publishDate: ago(7, 2),
+        likes: 96,
+        status: "published",
+        comments: [
+          {
+            id: "cmt_3",
+            userId: "usr_maya",
+            body: "Immediacy is exactly the word. The tool disappears when there is no spinner between an idea and the canvas.",
+            date: ago(5, 7),
+          },
+        ],
+      },
+      {
+        id: "pst_portfolio",
+        title: "A portfolio should reveal your decisions",
+        category: "Career",
+        image: svgThumb("Show decisions", 2),
+        content:
+          "A polished final image can earn attention, but the reasoning behind it earns trust. Show the constraints, the paths you rejected, and the moment the direction changed.\n\nYou do not need to document everything. Choose one decision that demonstrates how you think and give it enough space to be understood.",
+        publishDate: ago(14),
+        likes: 72,
+        status: "published",
+        comments: [],
+      },
+      {
+        id: "pst_typography",
+        title: "Notes on expressive interface typography",
+        category: "Design",
+        image: svgThumb("Type & tone", 3),
+        content:
+          "Interface typography has two jobs: help people act and give a product its voice. The trick is knowing where each job belongs. Keep controls calm and consistent, then let headings, numerals, and editorial moments carry more expression.",
+        publishDate: ago(21),
+        likes: 64,
+        status: "published",
+        comments: [
+          {
+            id: "cmt_4",
+            userId: "usr_sofia",
+            body: "‘Keep controls calm’ is going on my studio wall.",
+            date: ago(18),
+          },
+        ],
+      },
+      {
+        id: "pst_draft",
+        title: "Field notes: Designing with constraints",
+        category: "Process",
+        image: svgThumb("Field notes", 4),
+        content:
+          "A draft exploring how narrow constraints can sharpen a creative direction and make collaboration easier.",
+        publishDate: todayISO(),
+        likes: 0,
+        status: "draft",
+        comments: [],
+      },
+    ];
+    const projects = [
+      {
+        id: "prj_atlas",
+        title: "Atlas Finance",
+        description:
+          "A calm financial planning workspace that turns complex cash-flow scenarios into clear, comparable decisions.",
+        techStack: ["Vue", "D3", "Node.js"],
+        liveLink: "https://example.com/atlas",
+        image: svgThumb("Atlas finance", 0),
+        createdAt: ago(12),
+      },
+      {
+        id: "prj_drift",
+        title: "Drift Journal",
+        description:
+          "A local-first field journal for capturing notes, routes, and photographs without interrupting the journey.",
+        techStack: ["React", "IndexedDB", "MapLibre"],
+        liveLink: "https://example.com/drift",
+        image: svgThumb("Drift journal", 1),
+        createdAt: ago(29),
+      },
+      {
+        id: "prj_forma",
+        title: "Forma Studio",
+        description:
+          "An editorial portfolio and flexible publishing system for an architecture practice working across scales.",
+        techStack: ["Eleventy", "Sanity", "GSAP"],
+        liveLink: "https://example.com/forma",
+        image: svgThumb("Forma studio", 2),
+        createdAt: ago(48),
+      },
+      {
+        id: "prj_pulse",
+        title: "Pulse Research",
+        description:
+          "A collaborative research repository that makes interviews, themes, and product evidence easy to trace.",
+        techStack: ["TypeScript", "PostgreSQL", "tRPC"],
+        liveLink: "https://example.com/pulse",
+        image: svgThumb("Pulse research", 3),
+        createdAt: ago(70),
+      },
+
+      {
+        id: "prj_pulse Twooo",
+        title: "Pulse Research",
+        description:
+          "A collaborative research repository that makes interviews, themes, and product evidence easy to trace.",
+        techStack: ["TypeScript", "PostgreSQL", "tRPC"],
+        liveLink: "https://example.com/pulse",
+        image: svgThumb("Pulse research", 3),
+        createdAt: ago(70),
+      },
+    ];
+    const messages = [
+      {
+        id: "msg_1",
+        userId: "usr_maya",
+        name: "Maya Chen",
+        email: "user@northstar.dev",
+        body: "Hi Alex — your article on local-first tools really resonated. I’d love to hear how you approach conflict resolution when a workspace syncs across devices.",
+        date: ago(0, 4),
+        read: false,
+      },
+      {
+        id: "msg_2",
+        userId: null,
+        name: "Noah Williams",
+        email: "noah@example.com",
+        body: "Hello! I’m putting together a small design engineering conference and would love to discuss a possible talk about your work on expressive interfaces.",
+        date: ago(1, 6),
+        read: false,
+      },
+      {
+        id: "msg_3",
+        userId: "usr_jordan",
+        name: "Jordan Ellis",
+        email: "jordan@example.com",
+        body: "The Atlas case study is excellent. Is the scenario comparison built with a custom D3 layer or an existing charting library?",
+        date: ago(4),
+        read: true,
+      },
+      {
+        id: "msg_4",
+        userId: null,
+        name: "Priya Shah",
+        email: "priya@example.com",
+        body: "We’re looking for a designer-developer to help rethink our onboarding experience. Could you share your availability for a short project in the next quarter?",
+        date: ago(8),
+        read: true,
+      },
+      {
+        id: "msg_5",
+        userId: "usr_maya",
+        name: "Maya Chen",
+        email: "user@northstar.dev",
+        body: "Thanks again for sharing the reading list. The piece on calm software gave me a lot to think about.",
+        date: ago(16),
+        read: true,
+      },
+    ];
+    return { version: 1, users, posts, projects, messages };
+  }
+  function loadDatabase() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(DB_KEY));
+      if (
+        parsed &&
+        Array.isArray(parsed.users) &&
+        Array.isArray(parsed.posts) &&
+        Array.isArray(parsed.projects) &&
+        Array.isArray(parsed.messages)
+      )
+        return parsed;
+    } catch (error) {
+      console.warn(
+        "Workspace data was reset because it could not be read.",
+        error,
+      );
+    }
+    const seeded = seedDatabase();
+    localStorage.setItem(DB_KEY, JSON.stringify(seeded));
+    return seeded;
+  }
+  function loadJSON(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  const prefs = loadJSON(PREFS_KEY, {});
+  const state = {
+    db: loadDatabase(),
+    session: loadJSON(SESSION_KEY, null),
+    view: "overview",
+    theme: prefs.theme || "dark",
+    collapsed: Boolean(prefs.collapsed),
+    readNotifications: new Set(loadJSON(READ_KEY, [])),
+    filters: {
+      posts: "",
+      postStatus: "all",
+      projects: "",
+      messages: "",
+      messageStatus: "all",
+      users: "",
+    },
+    confirmCallback: null,
+    modalContext: null,
+  };
+
+  const currentUser = () =>
+    state.db.users.find((user) => user.id === state.session?.userId) || null;
+  const isAdmin = () => currentUser()?.role === "admin";
+  const saveDB = () => {
+    localStorage.setItem(DB_KEY, JSON.stringify(state.db));
+    updateStorageMeter();
+  };
+
+  const savePrefs = () =>
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({ theme: state.theme, collapsed: state.collapsed }),
+    );
+  const findPost = (id) => state.db.posts.find((item) => item.id === id);
+  const findProject = (id) => state.db.projects.find((item) => item.id === id);
+  const findUser = (id) => state.db.users.find((item) => item.id === id);
+  const findMessage = (id) => state.db.messages.find((item) => item.id === id);
+
+  const userComments = (userId) =>
+    state.db.posts.flatMap((post) =>
+      post.comments
+        .filter((comment) => comment.userId === userId)
+        .map((comment) => ({ ...comment, post })),
+    );
+
+  const userMessages = (userId) =>
+    state.db.messages.filter((message) => message.userId === userId);
+  const avatarHTML = (user, size = "") =>
+    `<span class="avatar ${size ? `avatar--${size}` : ""}">${user?.avatar ? `<img src="${esc(safeUrl(user.avatar))}" alt="">` : esc(initials(user?.name))}</span>`;
+})();
