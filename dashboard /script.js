@@ -324,4 +324,24 @@
       return fallback;
     }
   }
+
+  const prefs = loadJSON(PREFS_KEY, {});
+  const state = {
+    db: loadDatabase(),
+    session: loadJSON(SESSION_KEY, null),
+    view: "overview",
+    theme: prefs.theme || "dark",
+    collapsed: Boolean(prefs.collapsed),
+    readNotifications: new Set(loadJSON(READ_KEY, [])),
+    filters: {
+      posts: "",
+      postStatus: "all",
+      projects: "",
+      messages: "",
+      messageStatus: "all",
+      users: "",
+    },
+    confirmCallback: null,
+    modalContext: null,
+  };
 })();
