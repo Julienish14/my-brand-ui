@@ -405,4 +405,65 @@
       );
     }
   }
+
+  function updateStorageMeter() {
+    const bytes = new Blob([JSON.stringify(state.db)]).size;
+    const kb = bytes / 1024;
+    $("#storage-size").textContent =
+      kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb.toFixed(1)} KB`;
+    $("#storage-meter-fill").style.width =
+      `${Math.min(100, Math.max(4, bytes / 50000))}%`;
+  }
+  function navigationItems() {
+    if (isAdmin())
+      return [
+        { section: "WORKSPACE" },
+        { id: "overview", label: "Overview", icon: "grid" },
+        {
+          id: "posts",
+          label: "Articles",
+          icon: "article",
+          count: state.db.posts.length,
+        },
+        {
+          id: "projects",
+          label: "Projects",
+          icon: "folder",
+          count: state.db.projects.length,
+        },
+        { section: "AUDIENCE" },
+        {
+          id: "messages",
+          label: "Messages",
+          icon: "mail",
+          count: state.db.messages.filter((message) => !message.read).length,
+        },
+        {
+          id: "users",
+          label: "Users",
+          icon: "users",
+          count: state.db.users.length,
+        },
+        { section: "ACCOUNT" },
+        { id: "profile", label: "My profile", icon: "user" },
+      ];
+    return [
+      { section: "MY WORKSPACE" },
+      { id: "overview", label: "Overview", icon: "grid" },
+      {
+        id: "comments",
+        label: "My comments",
+        icon: "comment",
+        count: userComments(currentUser().id).length,
+      },
+      {
+        id: "messages",
+        label: "My messages",
+        icon: "mail",
+        count: userMessages(currentUser().id).length,
+      },
+      { section: "ACCOUNT" },
+      { id: "profile", label: "My profile", icon: "user" },
+    ];
+  }
 })();
