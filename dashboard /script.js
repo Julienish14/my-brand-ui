@@ -466,4 +466,13 @@
       { id: "profile", label: "My profile", icon: "user" },
     ];
   }
+  const viewLabels = {
+    overview: "Overview",
+    posts: "Articles",
+    projects: "Projects",
+    messages: "Messages",
+    users: "Users",
+    profile: "My profile",
+    comments: "My comments",
+  };
 })();
