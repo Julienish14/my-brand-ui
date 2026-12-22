@@ -560,5 +560,19 @@
       text: `<strong>${esc(project.title)}</strong> added to projects`,
       date: project.createdAt,
     }));
+    const commentActivities = state.db.posts.flatMap((post) =>
+      post.comments.map((comment) => ({
+        id: `comment-${comment.id}`,
+        icon: "comment",
+        text: `<strong>${esc(findUser(comment.userId)?.name || "A member")}</strong> commented on ${esc(post.title)}`,
+        date: comment.date,
+      })),
+    );
+    return [
+      ...postActivities,
+      ...messageActivities,
+      ...projectActivities,
+      ...commentActivities,
+    ].sort((a, b) => new Date(b.date) - new Date(a.date));
   }
 })();
