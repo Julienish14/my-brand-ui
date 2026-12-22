@@ -392,4 +392,17 @@
   function rowActions(type, id, options = {}) {
     return `<div class="row-actions"><button class="icon-button" type="button" data-action="view-${type}" data-id="${id}" aria-label="View ${type}">${icon("eye")}</button>${options.edit ? `<button class="icon-button" type="button" data-action="edit-${type}" data-id="${id}" aria-label="Edit ${type}">${icon("edit")}</button>` : ""}${options.delete ? `<button class="icon-button delete-action" type="button" data-action="delete-${type}" data-id="${id}" aria-label="Delete ${type}">${icon("trash")}</button>` : ""}</div>`;
   }
+  function applyTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    $("meta[name='theme-color']").content =
+      state.theme === "dark" ? "#050810" : "#f2f4f8";
+    const toggle = $("#theme-toggle");
+    if (toggle) {
+      toggle.innerHTML = icon(state.theme === "dark" ? "sun" : "moon");
+      toggle.setAttribute(
+        "aria-label",
+        `Switch to ${state.theme === "dark" ? "light" : "dark"} theme`,
+      );
+    }
+  }
 })();
