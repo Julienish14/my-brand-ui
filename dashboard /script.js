@@ -523,4 +523,22 @@
       document.startViewTransition(render);
     else render();
   }
+  function renderCurrentView() {
+    const renderers = isAdmin()
+      ? {
+          overview: renderAdminOverview,
+          posts: renderPosts,
+          projects: renderProjects,
+          messages: renderAdminMessages,
+          users: renderUsers,
+          profile: renderProfile,
+        }
+      : {
+          overview: renderUserOverview,
+          comments: renderComments,
+          messages: renderUserMessages,
+          profile: renderProfile,
+        };
+    $("#view").innerHTML = (renderers[state.view] || renderers.overview)();
+  }
 })();
