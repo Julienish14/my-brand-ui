@@ -501,4 +501,26 @@
     updateStorageMeter();
     applyTheme();
   }
+  function navigate(view, pushHash = true) {
+    const allowed = navigationItems()
+      .filter((item) => item.id)
+      .map((item) => item.id);
+    state.view = allowed.includes(view) ? view : "overview";
+    if (pushHash && location.hash !== `#${state.view}`)
+      history.pushState(null, "", `#${state.view}`);
+    closePopovers();
+    closeMobileNav();
+    const render = () => {
+      renderCurrentView();
+      updateShell();
+      $("#main-content").scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    if (
+      document.startViewTransition &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      document.startViewTransition(render);
+    else render();
+  }
 })();
