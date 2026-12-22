@@ -484,4 +484,21 @@
       )
       .join("");
   }
+  function updateShell() {
+    const user = currentUser();
+    if (!user) return;
+    $("#workspace-role").textContent = user.role.toUpperCase();
+    $("#breadcrumb-current").textContent = viewLabels[state.view] || "Overview";
+    $("#topbar-name").textContent = user.name;
+    $("#topbar-role").textContent =
+      user.role === "admin" ? "Administrator" : "Member";
+    $("#topbar-avatar").outerHTML = avatarHTML(user, "small").replace(
+      'class="avatar avatar--small"',
+      'class="avatar avatar--small" id="topbar-avatar"',
+    );
+    renderNav();
+    renderNotifications();
+    updateStorageMeter();
+    applyTheme();
+  }
 })();
