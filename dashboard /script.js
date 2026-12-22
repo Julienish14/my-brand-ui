@@ -374,4 +374,12 @@
     state.db.messages.filter((message) => message.userId === userId);
   const avatarHTML = (user, size = "") =>
     `<span class="avatar ${size ? `avatar--${size}` : ""}">${user?.avatar ? `<img src="${esc(safeUrl(user.avatar))}" alt="">` : esc(initials(user?.name))}</span>`;
+
+  function toast(title, detail = "", type = "success") {
+    const element = document.createElement("div");
+    element.className = `toast ${type === "error" ? "toast--error" : ""}`;
+    element.innerHTML = `${icon(type === "error" ? "close" : "check")}<div><strong>${esc(title)}</strong>${detail ? `<small>${esc(detail)}</small>` : ""}</div>`;
+    $("#toast-region").append(element);
+    setTimeout(() => element.remove(), 3600);
+  }
 })();
