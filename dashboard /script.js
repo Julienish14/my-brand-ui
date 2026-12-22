@@ -554,5 +554,11 @@
       text: `<strong>${esc(message.name)}</strong> sent a message`,
       date: message.date,
     }));
+    const projectActivities = state.db.projects.map((project) => ({
+      id: `project-${project.id}`,
+      icon: "folder",
+      text: `<strong>${esc(project.title)}</strong> added to projects`,
+      date: project.createdAt,
+    }));
   }
 })();
