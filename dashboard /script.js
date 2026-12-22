@@ -541,4 +541,18 @@
         };
     $("#view").innerHTML = (renderers[state.view] || renderers.overview)();
   }
+  function allActivities() {
+    const postActivities = state.db.posts.map((post) => ({
+      id: `post-${post.id}`,
+      icon: "article",
+      text: `<strong>${esc(post.title)}</strong> ${post.status === "draft" ? "saved as draft" : "published"}`,
+      date: post.publishDate,
+    }));
+    const messageActivities = state.db.messages.map((message) => ({
+      id: `message-${message.id}`,
+      icon: "mail",
+      text: `<strong>${esc(message.name)}</strong> sent a message`,
+      date: message.date,
+    }));
+  }
 })();
