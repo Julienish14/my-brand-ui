@@ -475,4 +475,13 @@
     profile: "My profile",
     comments: "My comments",
   };
+  function renderNav() {
+    $("#main-nav").innerHTML = navigationItems()
+      .map((item) =>
+        item.section
+          ? `<div class="nav-section-label">${esc(item.section)}</div>`
+          : `<button class="nav-item ${state.view === item.id ? "active" : ""}" type="button" data-nav="${item.id}" title="${esc(item.label)}" ${state.view === item.id ? 'aria-current="page"' : ""}>${icon(item.icon)}<span>${esc(item.label)}</span>${item.count !== undefined ? `<span class="nav-count">${item.count}</span>` : ""}</button>`,
+      )
+      .join("");
+  }
 })();
