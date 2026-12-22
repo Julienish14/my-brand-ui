@@ -382,4 +382,11 @@
     $("#toast-region").append(element);
     setTimeout(() => element.remove(), 3600);
   }
+  function viewHeading(kicker, title, description, actions = "") {
+    return `<header class="view-heading"><div><p class="eyebrow">${esc(kicker)}</p><h1>${esc(title)}</h1><p>${esc(description)}</p></div>${actions ? `<div class="heading-actions">${actions}</div>` : ""}</header>`;
+  }
+
+  function emptyState(iconName, title, copy, action = "") {
+    return `<div class="empty-state">${icon(iconName)}<h3>${esc(title)}</h3><p>${esc(copy)}</p>${action}</div>`;
+  }
 })();
