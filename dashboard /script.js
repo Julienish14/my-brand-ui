@@ -606,4 +606,13 @@
           .slice(0, 6);
     return activities;
   }
+  function renderNotifications() {
+    const items = notificationsData();
+    const unread = items.filter(
+      (item) => !state.readNotifications.has(item.id),
+    );
+    $("#notification-dot").hidden = unread.length === 0;
+    $("#notification-popover").innerHTML =
+      `<div class="popover-head"><h3>Recent activity</h3><button type="button" data-action="mark-notifications-read">Mark all read</button></div>${items.length ? items.map((item) => `<div class="notification-item">${icon(item.icon)}<div><p>${item.text}</p><time>${relativeTime(item.date)}</time></div></div>`).join("") : `<div class="notification-empty">You’re all caught up.</div>`}`;
+  }
 })();
