@@ -374,4 +374,245 @@
     state.db.messages.filter((message) => message.userId === userId);
   const avatarHTML = (user, size = "") =>
     `<span class="avatar ${size ? `avatar--${size}` : ""}">${user?.avatar ? `<img src="${esc(safeUrl(user.avatar))}" alt="">` : esc(initials(user?.name))}</span>`;
+
+  function toast(title, detail = "", type = "success") {
+    const element = document.createElement("div");
+    element.className = `toast ${type === "error" ? "toast--error" : ""}`;
+    element.innerHTML = `${icon(type === "error" ? "close" : "check")}<div><strong>${esc(title)}</strong>${detail ? `<small>${esc(detail)}</small>` : ""}</div>`;
+    $("#toast-region").append(element);
+    setTimeout(() => element.remove(), 3600);
+  }
+  function viewHeading(kicker, title, description, actions = "") {
+    return `<header class="view-heading"><div><p class="eyebrow">${esc(kicker)}</p><h1>${esc(title)}</h1><p>${esc(description)}</p></div>${actions ? `<div class="heading-actions">${actions}</div>` : ""}</header>`;
+  }
+
+  function emptyState(iconName, title, copy, action = "") {
+    return `<div class="empty-state">${icon(iconName)}<h3>${esc(title)}</h3><p>${esc(copy)}</p>${action}</div>`;
+  }
+  function rowActions(type, id, options = {}) {
+    return `<div class="row-actions"><button class="icon-button" type="button" data-action="view-${type}" data-id="${id}" aria-label="View ${type}">${icon("eye")}</button>${options.edit ? `<button class="icon-button" type="button" data-action="edit-${type}" data-id="${id}" aria-label="Edit ${type}">${icon("edit")}</button>` : ""}${options.delete ? `<button class="icon-button delete-action" type="button" data-action="delete-${type}" data-id="${id}" aria-label="Delete ${type}">${icon("trash")}</button>` : ""}</div>`;
+  }
+  function applyTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    $("meta[name='theme-color']").content =
+      state.theme === "dark" ? "#050810" : "#f2f4f8";
+    const toggle = $("#theme-toggle");
+    if (toggle) {
+      toggle.innerHTML = icon(state.theme === "dark" ? "sun" : "moon");
+      toggle.setAttribute(
+        "aria-label",
+        `Switch to ${state.theme === "dark" ? "light" : "dark"} theme`,
+      );
+    }
+  }
+
+  function updateStorageMeter() {
+    const bytes = new Blob([JSON.stringify(state.db)]).size;
+    const kb = bytes / 1024;
+    $("#storage-size").textContent =
+      kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb.toFixed(1)} KB`;
+    $("#storage-meter-fill").style.width =
+      `${Math.min(100, Math.max(4, bytes / 50000))}%`;
+  }
+  function navigationItems() {
+    if (isAdmin())
+      return [
+        { section: "WORKSPACE" },
+        { id: "overview", label: "Overview", icon: "grid" },
+        {
+          id: "posts",
+          label: "Articles",
+          icon: "article",
+          count: state.db.posts.length,
+        },
+        {
+          id: "projects",
+          label: "Projects",
+          icon: "folder",
+          count: state.db.projects.length,
+        },
+        { section: "AUDIENCE" },
+        {
+          id: "messages",
+          label: "Messages",
+          icon: "mail",
+          count: state.db.messages.filter((message) => !message.read).length,
+        },
+        {
+          id: "users",
+          label: "Users",
+          icon: "users",
+          count: state.db.users.length,
+        },
+        { section: "ACCOUNT" },
+        { id: "profile", label: "My profile", icon: "user" },
+      ];
+    return [
+      { section: "MY WORKSPACE" },
+      { id: "overview", label: "Overview", icon: "grid" },
+      {
+        id: "comments",
+        label: "My comments",
+        icon: "comment",
+        count: userComments(currentUser().id).length,
+      },
+      {
+        id: "messages",
+        label: "My messages",
+        icon: "mail",
+        count: userMessages(currentUser().id).length,
+      },
+      { section: "ACCOUNT" },
+      { id: "profile", label: "My profile", icon: "user" },
+    ];
+  }
+  const viewLabels = {
+    overview: "Overview",
+    posts: "Articles",
+    projects: "Projects",
+    messages: "Messages",
+    users: "Users",
+    profile: "My profile",
+    comments: "My comments",
+  };
+  function renderNav() {
+    $("#main-nav").innerHTML = navigationItems()
+      .map((item) =>
+        item.section
+          ? `<div class="nav-section-label">${esc(item.section)}</div>`
+          : `<button class="nav-item ${state.view === item.id ? "active" : ""}" type="button" data-nav="${item.id}" title="${esc(item.label)}" ${state.view === item.id ? 'aria-current="page"' : ""}>${icon(item.icon)}<span>${esc(item.label)}</span>${item.count !== undefined ? `<span class="nav-count">${item.count}</span>` : ""}</button>`,
+      )
+      .join("");
+  }
+  function updateShell() {
+    const user = currentUser();
+    if (!user) return;
+    $("#workspace-role").textContent = user.role.toUpperCase();
+    $("#breadcrumb-current").textContent = viewLabels[state.view] || "Overview";
+    $("#topbar-name").textContent = user.name;
+    $("#topbar-role").textContent =
+      user.role === "admin" ? "Administrator" : "Member";
+    $("#topbar-avatar").outerHTML = avatarHTML(user, "small").replace(
+      'class="avatar avatar--small"',
+      'class="avatar avatar--small" id="topbar-avatar"',
+    );
+    renderNav();
+    renderNotifications();
+    updateStorageMeter();
+    applyTheme();
+  }
+  function navigate(view, pushHash = true) {
+    const allowed = navigationItems()
+      .filter((item) => item.id)
+      .map((item) => item.id);
+    state.view = allowed.includes(view) ? view : "overview";
+    if (pushHash && location.hash !== `#${state.view}`)
+      history.pushState(null, "", `#${state.view}`);
+    closePopovers();
+    closeMobileNav();
+    const render = () => {
+      renderCurrentView();
+      updateShell();
+      $("#main-content").scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    if (
+      document.startViewTransition &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      document.startViewTransition(render);
+    else render();
+  }
+  function renderCurrentView() {
+    const renderers = isAdmin()
+      ? {
+          overview: renderAdminOverview,
+          posts: renderPosts,
+          projects: renderProjects,
+          messages: renderAdminMessages,
+          users: renderUsers,
+          profile: renderProfile,
+        }
+      : {
+          overview: renderUserOverview,
+          comments: renderComments,
+          messages: renderUserMessages,
+          profile: renderProfile,
+        };
+    $("#view").innerHTML = (renderers[state.view] || renderers.overview)();
+  }
+  function allActivities() {
+    const postActivities = state.db.posts.map((post) => ({
+      id: `post-${post.id}`,
+      icon: "article",
+      text: `<strong>${esc(post.title)}</strong> ${post.status === "draft" ? "saved as draft" : "published"}`,
+      date: post.publishDate,
+    }));
+    const messageActivities = state.db.messages.map((message) => ({
+      id: `message-${message.id}`,
+      icon: "mail",
+      text: `<strong>${esc(message.name)}</strong> sent a message`,
+      date: message.date,
+    }));
+    const projectActivities = state.db.projects.map((project) => ({
+      id: `project-${project.id}`,
+      icon: "folder",
+      text: `<strong>${esc(project.title)}</strong> added to projects`,
+      date: project.createdAt,
+    }));
+    const commentActivities = state.db.posts.flatMap((post) =>
+      post.comments.map((comment) => ({
+        id: `comment-${comment.id}`,
+        icon: "comment",
+        text: `<strong>${esc(findUser(comment.userId)?.name || "A member")}</strong> commented on ${esc(post.title)}`,
+        date: comment.date,
+      })),
+    );
+    return [
+      ...postActivities,
+      ...messageActivities,
+      ...projectActivities,
+      ...commentActivities,
+    ].sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+  function activityHTML(activities) {
+    if (!activities.length)
+      return `<div class="notification-empty">No activity yet.</div>`;
+    return activities
+      .map(
+        (item) =>
+          `<div class="activity-item"><span class="activity-marker">${icon(item.icon)}</span><div><p>${item.text}</p><time datetime="${item.date}">${relativeTime(item.date)}</time></div></div>`,
+      )
+      .join("");
+  }
+  function notificationsData() {
+    const activities = isAdmin()
+      ? allActivities().slice(0, 6)
+      : [
+          ...userComments(currentUser().id).map((comment) => ({
+            id: `comment-${comment.id}`,
+            icon: "comment",
+            text: `You commented on <strong>${esc(comment.post.title)}</strong>`,
+            date: comment.date,
+          })),
+          ...userMessages(currentUser().id).map((message) => ({
+            id: `message-${message.id}`,
+            icon: "mail",
+            text: "You sent a <strong>contact message</strong>",
+            date: message.date,
+          })),
+        ]
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 6);
+    return activities;
+  }
+  function renderNotifications() {
+    const items = notificationsData();
+    const unread = items.filter(
+      (item) => !state.readNotifications.has(item.id),
+    );
+    $("#notification-dot").hidden = unread.length === 0;
+    $("#notification-popover").innerHTML =
+      `<div class="popover-head"><h3>Recent activity</h3><button type="button" data-action="mark-notifications-read">Mark all read</button></div>${items.length ? items.map((item) => `<div class="notification-item">${icon(item.icon)}<div><p>${item.text}</p><time>${relativeTime(item.date)}</time></div></div>`).join("") : `<div class="notification-empty">You’re all caught up.</div>`}`;
+  }
 })();
