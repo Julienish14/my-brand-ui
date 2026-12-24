@@ -575,4 +575,14 @@
       ...commentActivities,
     ].sort((a, b) => new Date(b.date) - new Date(a.date));
   }
+  function activityHTML(activities) {
+    if (!activities.length)
+      return `<div class="notification-empty">No activity yet.</div>`;
+    return activities
+      .map(
+        (item) =>
+          `<div class="activity-item"><span class="activity-marker">${icon(item.icon)}</span><div><p>${item.text}</p><time datetime="${item.date}">${relativeTime(item.date)}</time></div></div>`,
+      )
+      .join("");
+  }
 })();
