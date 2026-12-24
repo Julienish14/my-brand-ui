@@ -585,4 +585,25 @@
       )
       .join("");
   }
+  function notificationsData() {
+    const activities = isAdmin()
+      ? allActivities().slice(0, 6)
+      : [
+          ...userComments(currentUser().id).map((comment) => ({
+            id: `comment-${comment.id}`,
+            icon: "comment",
+            text: `You commented on <strong>${esc(comment.post.title)}</strong>`,
+            date: comment.date,
+          })),
+          ...userMessages(currentUser().id).map((message) => ({
+            id: `message-${message.id}`,
+            icon: "mail",
+            text: "You sent a <strong>contact message</strong>",
+            date: message.date,
+          })),
+        ]
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 6);
+    return activities;
+  }
 })();
