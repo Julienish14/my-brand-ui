@@ -625,5 +625,15 @@
       right = 14,
       top = 12,
       bottom = 28;
+
+    const x = (index) => left + index * ((width - left - right) / 6);
+    const y = (value) => top + ((90 - value) / 90) * (height - top - bottom);
+    const points = values
+      .map((value, index) => `${x(index)},${y(value)}`)
+      .join(" ");
+    const points2 = secondary
+      .map((value, index) => `${x(index)},${y(value)}`)
+      .join(" ");
+    const area = `${left},${height - bottom} ${points} ${width - right},${height - bottom}`;
   }
 })();
