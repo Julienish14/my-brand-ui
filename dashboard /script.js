@@ -635,5 +635,7 @@
       .map((value, index) => `${x(index)},${y(value)}`)
       .join(" ");
     const area = `${left},${height - bottom} ${points} ${width - right},${height - bottom}`;
+
+    return `<svg class="line-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Seven day engagement trend, rising from 32 to 76 interactions"><defs><linearGradient id="chart-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${[0, 30, 60, 90].map((value) => `<line class="grid" x1="${left}" x2="${width - right}" y1="${y(value)}" y2="${y(value)}"/><text class="axis-text" x="0" y="${y(value) + 3}">${value}</text>`).join("")}<polygon class="area" points="${area}"/><polyline class="line-secondary" points="${points2}"/><polyline class="line-primary" points="${points}"/>${values.map((value, index) => `<circle class="point" cx="${x(index)}" cy="${y(value)}" r="3"/>`).join("")}${labels.map((label, index) => `<text class="axis-text" text-anchor="middle" x="${x(index)}" y="${height - 7}">${label}</text>`).join("")}</svg>`;
   }
 })();
