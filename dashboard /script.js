@@ -615,4 +615,15 @@
     $("#notification-popover").innerHTML =
       `<div class="popover-head"><h3>Recent activity</h3><button type="button" data-action="mark-notifications-read">Mark all read</button></div>${items.length ? items.map((item) => `<div class="notification-item">${icon(item.icon)}<div><p>${item.text}</p><time>${relativeTime(item.date)}</time></div></div>`).join("") : `<div class="notification-empty">You’re all caught up.</div>`}`;
   }
+  function engagementChart() {
+    const values = [32, 48, 41, 66, 58, 84, 76];
+    const secondary = [24, 31, 36, 44, 47, 58, 63];
+    const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const width = 640,
+      height = 180,
+      left = 24,
+      right = 14,
+      top = 12,
+      bottom = 28;
+  }
 })();
