@@ -768,4 +768,7 @@
       })
       .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate));
   }
+  function postMobileCard(post) {
+    return `<article class="record-card"><div class="record-card-top"><div class="content-cell"><span class="thumbnail"><img src="${esc(safeUrl(post.image))}" alt=""></span><span><strong>${esc(post.title)}</strong><small>${esc(truncate(post.content, 65))}</small></span></div>${rowActions("post", post.id, { edit: true, delete: true })}</div><div class="record-card-meta"><span class="category-badge">${esc(post.category)}</span><span class="status-badge ${post.status === "draft" ? "status-badge--draft" : ""}">${esc(post.status)}</span><span>${formatDate(post.publishDate)}</span><span class="stat-inline">${icon("heart")}${post.likes}</span><span class="stat-inline">${icon("comment")}${post.comments.length}</span></div></article>`;
+  }
 })();
