@@ -641,4 +641,49 @@
   function metricCard(index, iconName, value, label, foot) {
     return `<article class="metric-card"><div class="metric-top">${icon(iconName)}<span class="metric-index">0${index}</span></div><strong class="metric-value">${esc(value)}</strong><span class="metric-label">${esc(label)}</span><span class="metric-foot">${icon("trend")}${esc(foot)}</span></article>`;
   }
+  function renderAdminOverview() {
+    const likes = state.db.posts.reduce(
+      (sum, post) => sum + Number(post.likes || 0),
+      0,
+    );
+    const published = state.db.posts.filter(
+      (post) => post.status === "published",
+    ).length;
+    const totalContent = state.db.posts.length + state.db.projects.length;
+    const postShare = totalContent
+      ? Math.round((state.db.posts.length / totalContent) * 100)
+      : 0;
+    const latestPosts = [...state.db.posts]
+      .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate))
+      .slice(0, 4);
+    return `${viewHeading("PORTFOLIO CONTROL ROOM", `Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, ${currentUser().name.split(" ")[0]}.`, "Here’s what’s happening across your portfolio today.", `<button class="button" type="button" data-action="export">${icon("download")}Export data</button><button class="button button--primary" type="button" data-action="new-post">${icon("plus")}New article</button>`)}
+      <div class="overview-grid"><div class="overview-main">
+        <section class="metrics-grid" aria-label="Workspace metrics">
+          ${metricCard(1, "article", state.db.posts.length, "Total articles", `${published} published`)}
+          ${metricCard(2, "folder", state.db.projects.length, "Total projects", "Curated works")}
+          ${metricCard(3, "mail", state.db.messages.length, "Contact messages", `${state.db.messages.filter((message) => !message.read).length} need review`)}
+          ${metricCard(4, "heart", likes.toLocaleString(), "Total post likes", "Across all articles")}
+          ${metricCard(5, "users", state.db.users.length, "Registered users", `${state.db.users.filter((user) => user.role === "user").length} members`)}
+        </section>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-head"><div><h2>Engagement pulse</h2><p>Article interactions over the last seven days</p></div><span class="status-badge">LIVE</span></div><div class="chart-wrap"><div class="chart-legend"><span><i></i>INTERACTIONS</span><span><i></i>REACH</span></div>${engagementChart()}</div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Content mix</h2><p>Published library</p></div></div><div class="distribution"><div class="donut" style="--post-share:${postShare}%"><div class="donut-center"><strong>${totalContent}</strong><small>TOTAL ITEMS</small></div></div><div class="distribution-legend"><div><i></i>Articles<strong>${state.db.posts.length}</strong></div><div><i></i>Projects<strong>${state.db.projects.length}</strong></div></div></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><div><h2>Latest articles</h2><p>Recently added to your knowledge base</p></div><button class="text-button" type="button" data-nav="posts">VIEW ALL${icon("arrow")}</button></div><div class="activity-list">${latestPosts.map((post) => `<button class="rail-list-item" type="button" data-action="view-post" data-id="${post.id}"><span class="activity-marker">${icon("article")}</span><span><strong>${esc(post.title)}</strong><small>${esc(post.category)} · ${post.likes} likes</small></span><small>${relativeTime(post.publishDate)}</small></button>`).join("")}</div></section>
+      </div>
+      <aside class="overview-rail" aria-label="Workspace shortcuts and activity">
+        <section class="panel command-panel"><span class="mono-label">QUICK COMMAND</span><h2>Shape your next idea.</h2><p>Start a draft, add a new project, or catch up with your audience.</p><button class="button button--primary" type="button" data-action="new-project">${icon("plus")}Add a project</button></section>
+        <section class="panel"><div class="panel-head"><h2>Recent activity</h2><span class="mono-label">LIVE FEED</span></div><div class="activity-list">${activityHTML(allActivities().slice(0, 5))}</div></section>
+        <section class="panel"><div class="panel-head"><h2>Inbox snapshot</h2><button class="text-button" type="button" data-nav="messages">OPEN${icon("arrow")}</button></div><div class="rail-list">${[
+          ...state.db.messages,
+        ]
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 3)
+          .map(
+            (message) =>
+              `<button class="rail-list-item" type="button" data-action="view-message" data-id="${message.id}">${icon("mail")}<span><strong>${esc(message.name)}</strong><small>${esc(truncate(message.body, 40))}</small></span>${!message.read ? '<i class="status-dot"></i>' : ""}</button>`,
+          )
+          .join("")}</div></section>
+      </aside></div>`;
+  }
 })();
