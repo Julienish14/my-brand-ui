@@ -686,4 +686,71 @@
           .join("")}</div></section>
       </aside></div>`;
   }
+  function renderUserOverview() {
+    const user = currentUser();
+    const comments = userComments(user.id).sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
+    const messages = userMessages(user.id).sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
+    const activities = [
+      ...comments.map((item) => ({
+        id: item.id,
+        icon: "comment",
+        text: `You commented on <strong>${esc(item.post.title)}</strong>`,
+        date: item.date,
+      })),
+      ...messages.map((item) => ({
+        id: item.id,
+        icon: "mail",
+        text: "You sent a <strong>contact message</strong>",
+        date: item.date,
+      })),
+    ].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const published = state.db.posts.filter(
+      (post) => post.status === "published",
+    );
+    return `${viewHeading("MEMBER WORKSPACE", `Welcome back, ${user.name.split(" ")[0]}.`, "Your conversations, messages, and profile — all in one place.", `<button class="button button--primary" type="button" data-nav="profile">${icon("edit")}Edit profile</button>`)}
+      <div class="overview-grid"><div class="overview-main">
+        <section class="metrics-grid" aria-label="My workspace metrics">
+          ${metricCard(1, "comment", comments.length, "My comments", "Across the journal")}
+          ${metricCard(2, "mail", messages.length, "My messages", "Contact history")}
+          ${metricCard(3, "article", published.length, "Articles to explore", "Published stories")}
+          ${metricCard(4, "folder", state.db.projects.length, "Selected projects", "From the studio")}
+          ${metricCard(5, "clock", Math.max(1, Math.ceil((Date.now() - new Date(user.joined)) / 86400000)), "Days as a member", `Joined ${formatDate(user.joined)}`)}
+        </section>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-head"><div><h2>Continue reading</h2><p>Fresh ideas from the portfolio journal</p></div><span class="mono-label">${published.length} STORIES</span></div><div class="activity-list">${published
+            .slice(0, 4)
+            .map(
+              (post) =>
+                `<button class="rail-list-item" type="button" data-action="view-post" data-id="${post.id}"><span class="activity-marker">${icon("article")}</span><span><strong>${esc(post.title)}</strong><small>${esc(post.category)} · ${post.likes} likes</small></span>${icon("chevron")}</button>`,
+            )
+            .join("")}</div></section>
+          <section class="panel"><div class="panel-head"><div><h2>My participation</h2><p>A small snapshot of your activity</p></div></div><div class="distribution"><div class="donut" style="--post-share:${comments.length + messages.length ? Math.round((comments.length / (comments.length + messages.length)) * 100) : 0}%"><div class="donut-center"><strong>${comments.length + messages.length}</strong><small>TOTAL ACTIONS</small></div></div><div class="distribution-legend"><div><i></i>Comments<strong>${comments.length}</strong></div><div><i></i>Messages<strong>${messages.length}</strong></div></div></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><div><h2>My recent activity</h2><p>Your latest contributions</p></div></div><div class="activity-list">${activityHTML(activities.slice(0, 5))}</div></section>
+      </div>
+      <aside class="overview-rail" aria-label="Member shortcuts">
+        <section class="panel command-panel"><span class="mono-label">YOUR VOICE MATTERS</span><h2>Keep the conversation going.</h2><p>Revisit your comments or send a new note to the studio.</p><button class="button button--primary" type="button" data-action="new-message">${icon("mail")}New message</button></section>
+        <section class="panel"><div class="panel-head"><h2>Latest comments</h2><button class="text-button" type="button" data-nav="comments">VIEW ALL${icon("arrow")}</button></div><div class="rail-list">${
+          comments
+            .slice(0, 4)
+            .map(
+              (comment) =>
+                `<button class="rail-list-item" type="button" data-action="view-post" data-id="${comment.post.id}">${icon("comment")}<span><strong>${esc(truncate(comment.body, 34))}</strong><small>${esc(comment.post.title)}</small></span></button>`,
+            )
+            .join("") ||
+          '<div class="notification-empty">No comments yet.</div>'
+        }</div></section>
+        <section class="panel"><div class="panel-head"><h2>Explore projects</h2><span class="mono-label">SELECTED WORK</span></div><div class="rail-list">${state.db.projects
+          .slice(0, 3)
+          .map(
+            (project) =>
+              `<button class="rail-list-item" type="button" data-action="view-project" data-id="${project.id}">${icon("folder")}<span><strong>${esc(project.title)}</strong><small>${esc(project.techStack.join(" · "))}</small></span>${icon("chevron")}</button>`,
+          )
+          .join("")}</div></section>
+      </aside></div>`;
+  }
 })();
