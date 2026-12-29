@@ -753,4 +753,19 @@
           .join("")}</div></section>
       </aside></div>`;
   }
+
+  function filteredPosts() {
+    const query = state.filters.posts.toLowerCase();
+    return [...state.db.posts]
+      .filter((post) => {
+        const matchesQuery = `${post.title} ${post.category} ${post.content}`
+          .toLowerCase()
+          .includes(query);
+        const matchesStatus =
+          state.filters.postStatus === "all" ||
+          post.status === state.filters.postStatus;
+        return matchesQuery && matchesStatus;
+      })
+      .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate));
+  }
 })();
