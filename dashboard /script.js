@@ -833,4 +833,7 @@
       })
       .sort((a, b) => new Date(b.date) - new Date(a.date));
   }
+  function messageMobileCard(message, admin) {
+    return `<article class="record-card ${admin && !message.read ? "unread-row" : ""}"><div class="record-card-top"><div class="user-cell">${avatarHTML(message.userId ? findUser(message.userId) : message, "small")}<span><strong>${esc(message.name)}</strong><small>${esc(message.email)}</small></span></div>${rowActions("message", message.id, { delete: admin })}</div><p class="record-card-message">${esc(truncate(message.body, 150))}</p><div class="record-card-meta"><time>${formatDateTime(message.date)}</time>${admin && !message.read ? '<span class="category-badge">UNREAD</span>' : ""}</div></article>`;
+  }
 })();
