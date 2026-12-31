@@ -641,4 +641,205 @@
   function metricCard(index, iconName, value, label, foot) {
     return `<article class="metric-card"><div class="metric-top">${icon(iconName)}<span class="metric-index">0${index}</span></div><strong class="metric-value">${esc(value)}</strong><span class="metric-label">${esc(label)}</span><span class="metric-foot">${icon("trend")}${esc(foot)}</span></article>`;
   }
+  function renderAdminOverview() {
+    const likes = state.db.posts.reduce(
+      (sum, post) => sum + Number(post.likes || 0),
+      0,
+    );
+    const published = state.db.posts.filter(
+      (post) => post.status === "published",
+    ).length;
+    const totalContent = state.db.posts.length + state.db.projects.length;
+    const postShare = totalContent
+      ? Math.round((state.db.posts.length / totalContent) * 100)
+      : 0;
+    const latestPosts = [...state.db.posts]
+      .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate))
+      .slice(0, 4);
+    return `${viewHeading("PORTFOLIO CONTROL ROOM", `Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, ${currentUser().name.split(" ")[0]}.`, "Here’s what’s happening across your portfolio today.", `<button class="button" type="button" data-action="export">${icon("download")}Export data</button><button class="button button--primary" type="button" data-action="new-post">${icon("plus")}New article</button>`)}
+      <div class="overview-grid"><div class="overview-main">
+        <section class="metrics-grid" aria-label="Workspace metrics">
+          ${metricCard(1, "article", state.db.posts.length, "Total articles", `${published} published`)}
+          ${metricCard(2, "folder", state.db.projects.length, "Total projects", "Curated works")}
+          ${metricCard(3, "mail", state.db.messages.length, "Contact messages", `${state.db.messages.filter((message) => !message.read).length} need review`)}
+          ${metricCard(4, "heart", likes.toLocaleString(), "Total post likes", "Across all articles")}
+          ${metricCard(5, "users", state.db.users.length, "Registered users", `${state.db.users.filter((user) => user.role === "user").length} members`)}
+        </section>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-head"><div><h2>Engagement pulse</h2><p>Article interactions over the last seven days</p></div><span class="status-badge">LIVE</span></div><div class="chart-wrap"><div class="chart-legend"><span><i></i>INTERACTIONS</span><span><i></i>REACH</span></div>${engagementChart()}</div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Content mix</h2><p>Published library</p></div></div><div class="distribution"><div class="donut" style="--post-share:${postShare}%"><div class="donut-center"><strong>${totalContent}</strong><small>TOTAL ITEMS</small></div></div><div class="distribution-legend"><div><i></i>Articles<strong>${state.db.posts.length}</strong></div><div><i></i>Projects<strong>${state.db.projects.length}</strong></div></div></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><div><h2>Latest articles</h2><p>Recently added to your knowledge base</p></div><button class="text-button" type="button" data-nav="posts">VIEW ALL${icon("arrow")}</button></div><div class="activity-list">${latestPosts.map((post) => `<button class="rail-list-item" type="button" data-action="view-post" data-id="${post.id}"><span class="activity-marker">${icon("article")}</span><span><strong>${esc(post.title)}</strong><small>${esc(post.category)} · ${post.likes} likes</small></span><small>${relativeTime(post.publishDate)}</small></button>`).join("")}</div></section>
+      </div>
+      <aside class="overview-rail" aria-label="Workspace shortcuts and activity">
+        <section class="panel command-panel"><span class="mono-label">QUICK COMMAND</span><h2>Shape your next idea.</h2><p>Start a draft, add a new project, or catch up with your audience.</p><button class="button button--primary" type="button" data-action="new-project">${icon("plus")}Add a project</button></section>
+        <section class="panel"><div class="panel-head"><h2>Recent activity</h2><span class="mono-label">LIVE FEED</span></div><div class="activity-list">${activityHTML(allActivities().slice(0, 5))}</div></section>
+        <section class="panel"><div class="panel-head"><h2>Inbox snapshot</h2><button class="text-button" type="button" data-nav="messages">OPEN${icon("arrow")}</button></div><div class="rail-list">${[
+          ...state.db.messages,
+        ]
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 3)
+          .map(
+            (message) =>
+              `<button class="rail-list-item" type="button" data-action="view-message" data-id="${message.id}">${icon("mail")}<span><strong>${esc(message.name)}</strong><small>${esc(truncate(message.body, 40))}</small></span>${!message.read ? '<i class="status-dot"></i>' : ""}</button>`,
+          )
+          .join("")}</div></section>
+      </aside></div>`;
+  }
+  function renderUserOverview() {
+    const user = currentUser();
+    const comments = userComments(user.id).sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
+    const messages = userMessages(user.id).sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
+    const activities = [
+      ...comments.map((item) => ({
+        id: item.id,
+        icon: "comment",
+        text: `You commented on <strong>${esc(item.post.title)}</strong>`,
+        date: item.date,
+      })),
+      ...messages.map((item) => ({
+        id: item.id,
+        icon: "mail",
+        text: "You sent a <strong>contact message</strong>",
+        date: item.date,
+      })),
+    ].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const published = state.db.posts.filter(
+      (post) => post.status === "published",
+    );
+    return `${viewHeading("MEMBER WORKSPACE", `Welcome back, ${user.name.split(" ")[0]}.`, "Your conversations, messages, and profile — all in one place.", `<button class="button button--primary" type="button" data-nav="profile">${icon("edit")}Edit profile</button>`)}
+      <div class="overview-grid"><div class="overview-main">
+        <section class="metrics-grid" aria-label="My workspace metrics">
+          ${metricCard(1, "comment", comments.length, "My comments", "Across the journal")}
+          ${metricCard(2, "mail", messages.length, "My messages", "Contact history")}
+          ${metricCard(3, "article", published.length, "Articles to explore", "Published stories")}
+          ${metricCard(4, "folder", state.db.projects.length, "Selected projects", "From the studio")}
+          ${metricCard(5, "clock", Math.max(1, Math.ceil((Date.now() - new Date(user.joined)) / 86400000)), "Days as a member", `Joined ${formatDate(user.joined)}`)}
+        </section>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-head"><div><h2>Continue reading</h2><p>Fresh ideas from the portfolio journal</p></div><span class="mono-label">${published.length} STORIES</span></div><div class="activity-list">${published
+            .slice(0, 4)
+            .map(
+              (post) =>
+                `<button class="rail-list-item" type="button" data-action="view-post" data-id="${post.id}"><span class="activity-marker">${icon("article")}</span><span><strong>${esc(post.title)}</strong><small>${esc(post.category)} · ${post.likes} likes</small></span>${icon("chevron")}</button>`,
+            )
+            .join("")}</div></section>
+          <section class="panel"><div class="panel-head"><div><h2>My participation</h2><p>A small snapshot of your activity</p></div></div><div class="distribution"><div class="donut" style="--post-share:${comments.length + messages.length ? Math.round((comments.length / (comments.length + messages.length)) * 100) : 0}%"><div class="donut-center"><strong>${comments.length + messages.length}</strong><small>TOTAL ACTIONS</small></div></div><div class="distribution-legend"><div><i></i>Comments<strong>${comments.length}</strong></div><div><i></i>Messages<strong>${messages.length}</strong></div></div></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><div><h2>My recent activity</h2><p>Your latest contributions</p></div></div><div class="activity-list">${activityHTML(activities.slice(0, 5))}</div></section>
+      </div>
+      <aside class="overview-rail" aria-label="Member shortcuts">
+        <section class="panel command-panel"><span class="mono-label">YOUR VOICE MATTERS</span><h2>Keep the conversation going.</h2><p>Revisit your comments or send a new note to the studio.</p><button class="button button--primary" type="button" data-action="new-message">${icon("mail")}New message</button></section>
+        <section class="panel"><div class="panel-head"><h2>Latest comments</h2><button class="text-button" type="button" data-nav="comments">VIEW ALL${icon("arrow")}</button></div><div class="rail-list">${
+          comments
+            .slice(0, 4)
+            .map(
+              (comment) =>
+                `<button class="rail-list-item" type="button" data-action="view-post" data-id="${comment.post.id}">${icon("comment")}<span><strong>${esc(truncate(comment.body, 34))}</strong><small>${esc(comment.post.title)}</small></span></button>`,
+            )
+            .join("") ||
+          '<div class="notification-empty">No comments yet.</div>'
+        }</div></section>
+        <section class="panel"><div class="panel-head"><h2>Explore projects</h2><span class="mono-label">SELECTED WORK</span></div><div class="rail-list">${state.db.projects
+          .slice(0, 3)
+          .map(
+            (project) =>
+              `<button class="rail-list-item" type="button" data-action="view-project" data-id="${project.id}">${icon("folder")}<span><strong>${esc(project.title)}</strong><small>${esc(project.techStack.join(" · "))}</small></span>${icon("chevron")}</button>`,
+          )
+          .join("")}</div></section>
+      </aside></div>`;
+  }
+
+  function filteredPosts() {
+    const query = state.filters.posts.toLowerCase();
+    return [...state.db.posts]
+      .filter((post) => {
+        const matchesQuery = `${post.title} ${post.category} ${post.content}`
+          .toLowerCase()
+          .includes(query);
+        const matchesStatus =
+          state.filters.postStatus === "all" ||
+          post.status === state.filters.postStatus;
+        return matchesQuery && matchesStatus;
+      })
+      .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate));
+  }
+  function postMobileCard(post) {
+    return `<article class="record-card"><div class="record-card-top"><div class="content-cell"><span class="thumbnail"><img src="${esc(safeUrl(post.image))}" alt=""></span><span><strong>${esc(post.title)}</strong><small>${esc(truncate(post.content, 65))}</small></span></div>${rowActions("post", post.id, { edit: true, delete: true })}</div><div class="record-card-meta"><span class="category-badge">${esc(post.category)}</span><span class="status-badge ${post.status === "draft" ? "status-badge--draft" : ""}">${esc(post.status)}</span><span>${formatDate(post.publishDate)}</span><span class="stat-inline">${icon("heart")}${post.likes}</span><span class="stat-inline">${icon("comment")}${post.comments.length}</span></div></article>`;
+  }
+  function renderPosts() {
+    const posts = filteredPosts();
+    const categories = [
+      ...new Set(state.db.posts.map((post) => post.category)),
+    ];
+    return `${viewHeading("CONTENT LIBRARY", "Articles", "Create, refine, and publish the ideas that define your portfolio.", `<button class="button button--primary" type="button" data-action="new-post">${icon("plus")}New article</button>`)}
+      <div class="toolbar"><div class="toolbar-search">${icon("search")}<input class="input" type="search" value="${esc(state.filters.posts)}" data-filter="posts" placeholder="Search articles…" aria-label="Search articles"></div><div class="filter-group"><select data-filter="postStatus" aria-label="Filter articles by status"><option value="all" ${state.filters.postStatus === "all" ? "selected" : ""}>All statuses</option><option value="published" ${state.filters.postStatus === "published" ? "selected" : ""}>Published</option><option value="draft" ${state.filters.postStatus === "draft" ? "selected" : ""}>Drafts</option></select><span class="result-count">${posts.length} / ${state.db.posts.length} ITEMS · ${categories.length} TOPICS</span></div></div>
+      ${posts.length ? `<section class="panel table-panel desktop-table"><table class="data-table"><thead><tr><th class="col-title">Article</th><th>Category</th><th>Status</th><th class="col-date">Publish date</th><th>Engagement</th><th class="col-actions">Actions</th></tr></thead><tbody>${posts.map((post) => `<tr><td><div class="content-cell"><span class="thumbnail"><img src="${esc(safeUrl(post.image))}" alt=""></span><span><strong title="${esc(post.title)}">${esc(post.title)}</strong><small>${esc(truncate(post.content, 60))}</small></span></div></td><td><span class="category-badge">${esc(post.category)}</span></td><td><span class="status-badge ${post.status === "draft" ? "status-badge--draft" : ""}">${esc(post.status)}</span></td><td>${formatDate(post.publishDate)}</td><td><span class="stat-inline">${icon("heart")}${post.likes}</span><span class="stat-inline">${icon("comment")}${post.comments.length}</span></td><td class="col-actions">${rowActions("post", post.id, { edit: true, delete: true })}</td></tr>`).join("")}</tbody></table></section><div class="mobile-records">${posts.map(postMobileCard).join("")}</div>` : emptyState("article", "No articles found", "Try another search or start a new article.", `<button class="button button--primary" type="button" data-action="new-post">${icon("plus")}New article</button>`)}`;
+  }
+  function filteredProjects() {
+    const query = state.filters.projects.toLowerCase();
+    return [...state.db.projects]
+      .filter((project) =>
+        `${project.title} ${project.description} ${project.techStack.join(" ")}`
+          .toLowerCase()
+          .includes(query),
+      )
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+  function renderProjects() {
+    const projects = filteredProjects();
+    return `${viewHeading("SELECTED WORK", "Projects", "Curate case studies, capabilities, and links to your live work.", `<button class="button button--primary" type="button" data-action="new-project">${icon("plus")}New project</button>`)}
+      <div class="toolbar"><div class="toolbar-search">${icon("search")}<input class="input" type="search" value="${esc(state.filters.projects)}" data-filter="projects" placeholder="Search projects or technology…" aria-label="Search projects"></div><span class="result-count">${projects.length} / ${state.db.projects.length} PROJECTS</span></div>
+      ${
+        projects.length
+          ? `<div class="card-grid">${projects
+              .map(
+                (project) =>
+                  `<article class="content-card"><button class="content-card-image" type="button" data-action="view-project" data-id="${project.id}" aria-label="View ${esc(project.title)}"><img src="${esc(safeUrl(project.image))}" alt="Abstract cover for ${esc(project.title)}"></button><div class="content-card-body"><div class="tag-list">${project.techStack
+                    .slice(0, 3)
+                    .map((tag) => `<span class="tag">${esc(tag)}</span>`)
+                    .join(
+                      "",
+                    )}</div><h3>${esc(project.title)}</h3><p>${esc(project.description)}</p><div class="card-meta"><time>${formatDate(project.createdAt)}</time>${rowActions("project", project.id, { edit: true, delete: true })}</div></div></article>`,
+              )
+              .join("")}</div>`
+          : emptyState(
+              "folder",
+              "No projects found",
+              "Try another search or add your next case study.",
+              `<button class="button button--primary" type="button" data-action="new-project">${icon("plus")}New project</button>`,
+            )
+      }`;
+  }
+  function filteredMessages(admin) {
+    const query = state.filters.messages.toLowerCase();
+    const source = admin ? state.db.messages : userMessages(currentUser().id);
+    return [...source]
+      .filter((message) => {
+        const matchesQuery = `${message.name} ${message.email} ${message.body}`
+          .toLowerCase()
+          .includes(query);
+        const matchesStatus =
+          !admin ||
+          state.filters.messageStatus === "all" ||
+          (state.filters.messageStatus === "unread"
+            ? !message.read
+            : message.read);
+        return matchesQuery && matchesStatus;
+      })
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+  function messageMobileCard(message, admin) {
+    return `<article class="record-card ${admin && !message.read ? "unread-row" : ""}"><div class="record-card-top"><div class="user-cell">${avatarHTML(message.userId ? findUser(message.userId) : message, "small")}<span><strong>${esc(message.name)}</strong><small>${esc(message.email)}</small></span></div>${rowActions("message", message.id, { delete: admin })}</div><p class="record-card-message">${esc(truncate(message.body, 150))}</p><div class="record-card-meta"><time>${formatDateTime(message.date)}</time>${admin && !message.read ? '<span class="category-badge">UNREAD</span>' : ""}</div></article>`;
+  }
+  function renderAdminMessages() {
+    const messages = filteredMessages(true);
+    return `${viewHeading("AUDIENCE INBOX", "Contact messages", "Read and manage every note sent through your portfolio.", `<span class="status-badge">${state.db.messages.filter((message) => !message.read).length} UNREAD</span>`)}
+      <div class="toolbar"><div class="toolbar-search">${icon("search")}<input class="input" type="search" value="${esc(state.filters.messages)}" data-filter="messages" placeholder="Search sender or message…" aria-label="Search messages"></div><div class="filter-group"><select data-filter="messageStatus" aria-label="Filter messages by status"><option value="all" ${state.filters.messageStatus === "all" ? "selected" : ""}>All messages</option><option value="unread" ${state.filters.messageStatus === "unread" ? "selected" : ""}>Unread</option><option value="read" ${state.filters.messageStatus === "read" ? "selected" : ""}>Read</option></select><span class="result-count">${messages.length} MESSAGES</span></div></div>
+      ${messages.length ? `<section class="panel table-panel desktop-table"><table class="data-table"><thead><tr><th class="col-title">Sender</th><th style="width:34%">Message</th><th class="col-date">Received</th><th>Status</th><th class="col-actions">Actions</th></tr></thead><tbody>${messages.map((message) => `<tr class="${!message.read ? "unread-row" : ""}"><td><div class="user-cell">${avatarHTML(message.userId ? findUser(message.userId) : message, "small")}<span><strong>${esc(message.name)}</strong><small>${esc(message.email)}</small></span></div></td><td><div class="message-preview">${esc(truncate(message.body, 100))}</div></td><td>${formatDateTime(message.date)}</td><td><span class="status-badge ${message.read ? "status-badge--draft" : ""}">${message.read ? "READ" : "NEW"}</span></td><td class="col-actions">${rowActions("message", message.id, { delete: true })}</td></tr>`).join("")}</tbody></table></section><div class="mobile-records">${messages.map((message) => messageMobileCard(message, true)).join("")}</div>` : emptyState("mail", "Inbox zero", "No messages match this view. New contact notes will appear here.")}`;
+  }
 })();
