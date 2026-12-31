@@ -790,4 +790,29 @@
       )
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }
+  function renderProjects() {
+    const projects = filteredProjects();
+    return `${viewHeading("SELECTED WORK", "Projects", "Curate case studies, capabilities, and links to your live work.", `<button class="button button--primary" type="button" data-action="new-project">${icon("plus")}New project</button>`)}
+      <div class="toolbar"><div class="toolbar-search">${icon("search")}<input class="input" type="search" value="${esc(state.filters.projects)}" data-filter="projects" placeholder="Search projects or technology…" aria-label="Search projects"></div><span class="result-count">${projects.length} / ${state.db.projects.length} PROJECTS</span></div>
+      ${
+        projects.length
+          ? `<div class="card-grid">${projects
+              .map(
+                (project) =>
+                  `<article class="content-card"><button class="content-card-image" type="button" data-action="view-project" data-id="${project.id}" aria-label="View ${esc(project.title)}"><img src="${esc(safeUrl(project.image))}" alt="Abstract cover for ${esc(project.title)}"></button><div class="content-card-body"><div class="tag-list">${project.techStack
+                    .slice(0, 3)
+                    .map((tag) => `<span class="tag">${esc(tag)}</span>`)
+                    .join(
+                      "",
+                    )}</div><h3>${esc(project.title)}</h3><p>${esc(project.description)}</p><div class="card-meta"><time>${formatDate(project.createdAt)}</time>${rowActions("project", project.id, { edit: true, delete: true })}</div></div></article>`,
+              )
+              .join("")}</div>`
+          : emptyState(
+              "folder",
+              "No projects found",
+              "Try another search or add your next case study.",
+              `<button class="button button--primary" type="button" data-action="new-project">${icon("plus")}New project</button>`,
+            )
+      }`;
+  }
 })();
