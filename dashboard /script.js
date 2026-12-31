@@ -815,4 +815,22 @@
             )
       }`;
   }
+  function filteredMessages(admin) {
+    const query = state.filters.messages.toLowerCase();
+    const source = admin ? state.db.messages : userMessages(currentUser().id);
+    return [...source]
+      .filter((message) => {
+        const matchesQuery = `${message.name} ${message.email} ${message.body}`
+          .toLowerCase()
+          .includes(query);
+        const matchesStatus =
+          !admin ||
+          state.filters.messageStatus === "all" ||
+          (state.filters.messageStatus === "unread"
+            ? !message.read
+            : message.read);
+        return matchesQuery && matchesStatus;
+      })
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
 })();
